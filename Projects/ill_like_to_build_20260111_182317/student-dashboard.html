@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student GPA Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            200: '#e9d5ff',
+                            300: '#d8b4fe',
+                            400: '#c084fc',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            800: '#6b21a8',
+                            900: '#581c87',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .dark .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #581c87 100%);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            transform: scale(1.02);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+        .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+        .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+        .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+
+        .gpa-circle {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .delete-btn {
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .badge {
+            transition: all 0.3s ease;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-slate-900 dark:to-gray-900 min-h-screen transition-colors duration-300">
+
+    <!-- Navigation -->
+    <nav class="glass sticky top-0 z-50 border-b border-white/20 dark:border-gray-700/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-600 flex items-center justify-center shadow-lg">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Student Dashboard</h1>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Manage your academic success</p>
+                    </div>
+                </div>
+
+                <button id="darkModeToggle" class="p-2.5 rounded-xl bg-white/50 dark:bg-gray-800/50 hover:bg-white/80 dark:hover:bg-gray-700/50 transition-all duration-300 shadow-lg hover:shadow-xl" aria-label="Toggle dark mode">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-yellow-300 transition-transform duration-300 hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path class="dark:hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        <path class="hidden dark:block" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Hero Stats Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Current GPA Card -->
+            <div class="card-hover glass rounded-2xl p-6 shadow-xl fade-in-up stagger-1">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Current GPA</h3>
+                    <div class="p-2 rounded-lg bg-gradient-to-br from-green-400 to-emerald-500 shadow-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <p id="currentGPA" class="text-5xl font-bold text-gray-900 dark:text-white gpa-circle">0.00</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Out of 4.0</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="gpaChange" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                            Excellent
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Credits Card -->
+            <div class="card-hover glass rounded-2xl p-6 shadow-xl fade-in-up stagger-2">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Total Credits</h3>
+                    <div class="p-2 rounded-lg bg-gradient-to-br from-blue-400 to-primary-500 shadow-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <p id="totalCredits" class="text-5xl font-bold text-gray-900 dark:text-white">0</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Credit hours completed</p>
+                </div>
+            </div>
+
+            <!-- Total Courses Card -->
+            <div class="card-hover glass rounded-2xl p-6 shadow-xl fade-in-up stagger-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Courses</h3>
+                    <div class="p-2 rounded-lg bg-gradient-to-br from-purple-400 to-accent-500 shadow-lg">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <p id="totalCourses" class="text-5xl font-bold text-gray-900 dark:text-white">0</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Courses tracked</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Add Course Form -->
+            <div class="lg:col-span-1">
+                <div class="glass rounded-2xl p-6 shadow-xl sticky top-24 fade-in-up stagger-4">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="p-2 rounded-lg bg-gradient-to-br from-primary-500 to-accent-600">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Add New Course</h2>
+                    </div>
+
+                    <form id="courseForm" class="space-y-4">
+                        <div>
+                            <label for="courseName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Course Name</label>
+                            <input type="text" id="courseName" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" placeholder="e.g., Computer Science 101">
+                        </div>
+
+                        <div>
+                            <label for="courseCode" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Course Code</label>
+                            <input type="text" id="courseCode" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" placeholder="e.g., CS101">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="credits" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Credits</label>
+                                <input type="number" id="credits" required min="0" max="10" step="0.5" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" placeholder="3">
+                            </div>
+
+                            <div>
+                                <label for="grade" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Grade</label>
+                                <select id="grade" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none cursor-pointer">
+                                    <option value="">Select</option>
+                                    <option value="4.0">A (4.0)</option>
+                                    <option value="3.7">A- (3.7)</option>
+                                    <option value="3.3">B+ (3.3)</option>
+                                    <option value="3.0">B (3.0)</option>
+                                    <option value="2.7">B- (2.7)</option>
+                                    <option value="2.3">C+ (2.3)</option>
+                                    <option value="2.0">C (2.0)</option>
+                                    <option value="1.7">C- (1.7)</option>
+                                    <option value="1.3">D+ (1.3)</option>
+                                    <option value="1.0">D (1.0)</option>
+                                    <option value="0.0">F (0.0)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="semester" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Semester</label>
+                            <input type="text" id="semester" class="input-field w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" placeholder="e.g., Fall 2024">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 px-6 rounded-xl font-semibold text-white gradient-bg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                            <span class="flex items-center justify-center space-x-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                <span>Add Course</span>
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Courses List -->
+            <div class="lg:col-span-2">
+                <div class="glass rounded-2xl p-6 shadow-xl fade-in-up stagger-4">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-2 rounded-lg bg-gradient-to-br from-primary-500 to-accent-600">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-900 dark:text-white">My Courses</h2>
+                        </div>
+
+                        <button id="clearAll" class="px-4 py-2 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-300">
+                            Clear All
+                        </button>
+                    </div>
+
+                    <div id="coursesList" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                        <!-- Empty State -->
+                        <div id="emptyState" class="text-center py-12">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">No courses yet</h3>
+                            <p class="text-gray-500 dark:text-gray-400">Add your first course to start tracking your GPA</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GPA History Chart Section -->
+                <div class="glass rounded-2xl p-6 shadow-xl mt-8 fade-in-up stagger-4">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="p-2 rounded-lg bg-gradient-to-br from-primary-500 to-accent-600">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Performance Overview</h2>
+                    </div>
+
+                    <div id="performanceStats" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center p-4 rounded-xl bg-white/30 dark:bg-gray-800/30">
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white" id="avgGrade">-</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">Average Grade</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/30 dark:bg-gray-800/30">
+                            <p class="text-2xl font-bold text-green-600 dark:text-green-400" id="highestGrade">-</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">Highest Grade</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/30 dark:bg-gray-800/30">
+                            <p class="text-2xl font-bold text-red-600 dark:text-red-400" id="lowestGrade">-</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">Lowest Grade</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/30 dark:bg-gray-800/30">
+                            <p class="text-2xl font-bold text-primary-600 dark:text-primary-400" id="targetGPA">4.0</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">Target GPA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Data Storage
+        let courses = JSON.parse(localStorage.getItem('courses')) || [];
+
+        // Dark Mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const html = document.documentElement;
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            html.classList.add('dark');
+        }
+
+        darkModeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.setItem('darkMode', html.classList.contains('dark'));
+        });
+
+        // Grade to GPA mapping
+        const gradeLetters = {
+            '4.0': 'A',
+            '3.7': 'A-',
+            '3.3': 'B+',
+            '3.0': 'B',
+            '2.7': 'B-',
+            '2.3': 'C+',
+            '2.0': 'C',
+            '1.7': 'C-',
+            '1.3': 'D+',
+            '1.0': 'D',
+            '0.0': 'F'
+        };
+
+        // Calculate GPA
+        function calculateGPA() {
+            if (courses.length === 0) return 0;
+
+            let totalPoints = 0;
+            let totalCredits = 0;
+
+            courses.forEach(course => {
+                const gradePoint = parseFloat(course.grade);
+                const credit = parseFloat(course.credits);
+                totalPoints += gradePoint * credit;
+                totalCredits += credit;
+            });
+
+            return totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : 0;
+        }
+
+        // Update Statistics
+        function updateStats() {
+            const gpa = calculateGPA();
+            document.getElementById('currentGPA').textContent = gpa;
+
+            const totalCredits = courses.reduce((sum, course) => sum + parseFloat(course.credits), 0);
+            document.getElementById('totalCredits').textContent = totalCredits;
+
+            document.getElementById('totalCourses').textContent = courses.length;
+
+            // Update GPA status badge
+            const gpaChangeElement = document.getElementById('gpaChange');
+            if (gpa >= 3.5) {
+                gpaChangeElement.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+                gpaChangeElement.innerHTML = '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>Excellent';
+            } else if (gpa >= 3.0) {
+                gpaChangeElement.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+                gpaChangeElement.innerHTML = '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>Good';
+            } else if (gpa >= 2.0) {
+                gpaChangeElement.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+                gpaChangeElement.innerHTML = '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>Fair';
+            } else {
+                gpaChangeElement.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+                gpaChangeElement.innerHTML = '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>Needs Work';
+            }
+
+            // Update performance stats
+            if (courses.length > 0) {
+                const grades = courses.map(c => parseFloat(c.grade));
+                const avgGrade = (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2);
+                const highestGrade = Math.max(...grades).toFixed(1);
+                const lowestGrade = Math.min(...grades).toFixed(1);
+
+                document.getElementById('avgGrade').textContent = gradeLetters[avgGrade] || avgGrade;
+                document.getElementById('highestGrade').textContent = gradeLetters[highestGrade] || highestGrade;
+                document.getElementById('lowestGrade').textContent = gradeLetters[lowestGrade] || lowestGrade;
+            }
+        }
+
+        // Render Courses
+        function renderCourses() {
+            const coursesList = document.getElementById('coursesList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (courses.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            const coursesHTML = courses.map((course, index) => {
+                const gradeLetter = gradeLetters[course.grade];
+                const gradeColor = parseFloat(course.grade) >= 3.0 ? 'green' : parseFloat(course.grade) >= 2.0 ? 'yellow' : 'red';
+
+                return `
+                    <div class="card-hover bg-white/50 dark:bg-gray-800/50 rounded-xl p-5 border border-gray-200/50 dark:border-gray-700/50 shadow-md">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">${course.name}</h3>
+                                    ${course.code ? `<span class="badge px-2 py-1 rounded-lg text-xs font-medium bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400">${course.code}</span>` : ''}
+                                </div>
+
+                                <div class="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                                    <div class="flex items-center space-x-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <span>${course.credits} credits</span>
+                                    </div>
+                                    ${course.semester ? `
+                                    <div class="flex items-center space-x-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                        <span>${course.semester}</span>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center space-x-3">
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold bg-gradient-to-br from-${gradeColor}-500 to-${gradeColor}-600 bg-clip-text text-transparent">${gradeLetter}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">${course.grade} GPA</div>
+                                </div>
+                                <button onclick="deleteCourse(${index})" class="delete-btn p-2 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20" aria-label="Delete course">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            coursesList.innerHTML = coursesHTML;
+        }
+
+        // Add Course
+        document.getElementById('courseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const course = {
+                name: document.getElementById('courseName').value,
+                code: document.getElementById('courseCode').value,
+                credits: document.getElementById('credits').value,
+                grade: document.getElementById('grade').value,
+                semester: document.getElementById('semester').value
+            };
+
+            courses.push(course);
+            localStorage.setItem('courses', JSON.stringify(courses));
+
+            // Reset form
+            e.target.reset();
+
+            // Update UI
+            renderCourses();
+            updateStats();
+
+            // Show success animation
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<span class="flex items-center justify-center space-x-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Added!</span></span>';
+            submitBtn.classList.add('bg-green-500');
+
+            setTimeout(() => {
+                submitBtn.innerHTML = '<span class="flex items-center justify-center space-x-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg><span>Add Course</span></span>';
+                submitBtn.classList.remove('bg-green-500');
+            }, 2000);
+        });
+
+        // Delete Course
+        function deleteCourse(index) {
+            if (confirm('Are you sure you want to delete this course?')) {
+                courses.splice(index, 1);
+                localStorage.setItem('courses', JSON.stringify(courses));
+                renderCourses();
+                updateStats();
+            }
+        }
+
+        // Clear All Courses
+        document.getElementById('clearAll').addEventListener('click', () => {
+            if (courses.length === 0) return;
+
+            if (confirm('Are you sure you want to delete all courses? This action cannot be undone.')) {
+                courses = [];
+                localStorage.setItem('courses', JSON.stringify(courses));
+                renderCourses();
+                updateStats();
+            }
+        });
+
+        // Initialize
+        renderCourses();
+        updateStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+    "name": "call-to-make",
+    "version": "1.0.0",
+    "description": "Notify users via Telegram or Phone from Claude Code",
+    "author": "Your Name",
+    "main": "mcp_server.py",
+    "tools": [
+        {
+            "name": "notify_user",
+            "description": "Send a notification to the user via Telegram (or phone if urgent)"
+        },
+        {
+            "name": "ask_user",
+            "description": "Ask the user a question and wait for response via Telegram"
+        },
+        {
+            "name": "send_telegram",
+            "description": "Send a message via Telegram"
+        },
+        {
+            "name": "call_user",
+            "description": "Call the user on the phone (requires phone provider setup)"
+        }
+    ],
+    "configuration": {
+        "TELEGRAM_BOT_TOKEN": {
+            "description": "Your Telegram bot token from @BotFather",
+            "required": true
+        },
+        "TELEGRAM_CHAT_ID": {
+            "description": "Your Telegram chat ID (get by messaging the bot)",
+            "required": true
+        },
+        "CALLME_PHONE_PROVIDER": {
+            "description": "Phone provider: telnyx or twilio",
+            "required": false
+        }
+    }
+}

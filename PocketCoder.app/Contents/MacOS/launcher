@@ -1,0 +1,26 @@
+#!/bin/bash
+# Launcher for PocketCoder app
+
+# The project files location
+APP_DIR="/Users/apple/Desktop/Call to Make"
+
+# Change to app directory
+cd "$APP_DIR"
+
+# Check if virtual environment exists
+if [ ! -d "venv" ]; then
+    osascript -e 'display dialog "Please run setup first.\n\nOpen Terminal and run:\ncd \"'"$APP_DIR"'\"\n./setup.sh" buttons {"OK"} default button "OK" with title "PocketCoder" with icon caution'
+    exit 1
+fi
+
+# Check if .env is configured
+if [ ! -f ".env" ] || grep -q "your_bot_token_here" ".env"; then
+    # Launch app anyway - it will show the settings tab
+    source venv/bin/activate
+    python desktop_app.py
+    exit 0
+fi
+
+# Activate virtual environment and run the full desktop app
+source venv/bin/activate
+python desktop_app.py
